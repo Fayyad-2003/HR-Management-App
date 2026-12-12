@@ -97,14 +97,12 @@ export default function DepartmentsIndex({ departments, filters }: Props) {
     return (
         <>
             <Head title="Departments" />
-            <div className="p-6">
-                <div className="mb-6 flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">Departments</h1>
-                    <Button onClick={() => setShowCreate(true)}>
-                        <Plus className="mr-2 h-4 w-4" />
-                        Add Department
-                    </Button>
-                </div>
+            <div className="mb-6 flex items-center justify-between">
+                <h1 className="text-2xl font-bold">Departments</h1>
+                <Button onClick={() => setShowCreate(true)}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Department
+                </Button>
             </div>
 
             <form onSubmit={submitSearch} className="mb-4 flex gap-2">

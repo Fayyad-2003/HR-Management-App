@@ -1,15 +1,15 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     BriefcaseBusiness,
     Building2,
     FolderGit2,
     LayoutGrid,
-} from "lucide-react";
-import AppLogo from "@/components/app-logo";
-import { NavFooter } from "@/components/nav-footer";
-import { NavMain } from "@/components/nav-main";
-import { NavUser } from "@/components/nav-user";
+} from 'lucide-react';
+import AppLogo from '@/components/app-logo';
+import { NavFooter } from '@/components/nav-footer';
+import { NavMain } from '@/components/nav-main';
+import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
@@ -18,43 +18,43 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from "@/components/ui/sidebar";
-import { dashboard } from "@/routes";
-import type { Auth, NavItem } from "@/types";
+} from '@/components/ui/sidebar';
+import { dashboard } from '@/routes';
+import type { Auth, NavItem } from '@/types';
 
-type Role = Auth["user"]["role"];
+type Role = Auth['user']['role'];
 
 type GatedNavItem = NavItem & { roles?: Role[] };
 
 const mainNavItems: GatedNavItem[] = [
     {
-        title: "Dashboard",
+        title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
     },
     {
-        title: "Departments",
-        href: "/departments",
+        title: 'Departments',
+        href: '/departments',
         icon: Building2,
-        roles: ["admin", "hr"],
+        roles: ['admin', 'hr'],
     },
     {
-        title: "Positions",
-        href: "/positions",
+        title: 'Positions',
+        href: '/positions',
         icon: BriefcaseBusiness,
-        roles: ["admin", "hr"],
+        roles: ['admin', 'hr'],
     },
 ];
 
 const footerNavItems: NavItem[] = [
     {
-        title: "Repository",
-        href: "https://github.com/laravel/react-starter-kit",
+        title: 'Repository',
+        href: 'https://github.com/laravel/react-starter-kit',
         icon: FolderGit2,
     },
     {
-        title: "Documentation",
-        href: "https://laravel.com/docs/starter-kits#react",
+        title: 'Documentation',
+        href: 'https://laravel.com/docs/starter-kits#react',
         icon: BookOpen,
     },
 ];
@@ -81,7 +81,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={items} />
             </SidebarContent>
 
             <SidebarFooter>

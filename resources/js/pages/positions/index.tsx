@@ -118,7 +118,7 @@ export default function PositionsIndex({
     return (
         <>
             <Head title="Positions" />
-            <div className="p-6">
+            <div>
                 <div className="mb-6 flex items-center justify-between">
                     <h1 className="text-2xl font-bold">Positions</h1>
                     <Button
