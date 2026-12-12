@@ -4,6 +4,7 @@ import {
     BriefcaseBusiness,
     Building2,
     CalendarDays,
+    ClipboardCheck,
     FolderGit2,
     LayoutGrid,
     UsersRound,
@@ -56,6 +57,12 @@ const mainNavItems: GatedNavItem[] = [
         title: 'Leave types',
         href: '/leave-types',
         icon: CalendarDays,
+        roles: ['admin', 'hr'],
+    },
+    {
+        title: 'Leave requests',
+        href: '/leave-requests',
+        icon: ClipboardCheck,
         roles: ['admin', 'hr'],
     },
 ];

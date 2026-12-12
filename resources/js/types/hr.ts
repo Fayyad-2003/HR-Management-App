@@ -94,17 +94,21 @@ export interface LeaveBalance {
 export interface LeaveRequest {
     id: number;
     employee_id: number;
-    leave_type_id: number
+    leave_type_id: number;
     start_date: string;
     end_date: string;
     days: number;
     reason: string | null;
     status: LeaveStatus;
-    reviewd_by: number | null;
-    reviewd_at: number | null;
-    used_days: number;
-    remaining_days: number;
-    leave_type?: LeaveType
+    reviewed_by: number | null;
+    reviewed_at: string | null;
+    reviewed_note: string | null;
+    employee?: Employee;
+    leave_type?: LeaveType;
+    reviewer?: {
+        id: number;
+        name: string;
+    } | null;
 }
 
 
