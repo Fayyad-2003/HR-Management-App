@@ -76,6 +76,8 @@ export interface LeaveType {
     name: string;
     default_days_per_year: number;
     is_paid: boolean;
+    leave_requests_count?: number;
+    balances_count?: number;
 }
 
 export interface LeaveBalance {

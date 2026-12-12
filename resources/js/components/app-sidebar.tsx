@@ -3,6 +3,7 @@ import {
     BookOpen,
     BriefcaseBusiness,
     Building2,
+    CalendarDays,
     FolderGit2,
     LayoutGrid,
     UsersRound,
@@ -49,6 +50,12 @@ const mainNavItems: GatedNavItem[] = [
         title: 'Positions',
         href: '/positions',
         icon: BriefcaseBusiness,
+        roles: ['admin', 'hr'],
+    },
+    {
+        title: 'Leave types',
+        href: '/leave-types',
+        icon: CalendarDays,
         roles: ['admin', 'hr'],
     },
 ];
