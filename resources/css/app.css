@@ -173,7 +173,8 @@
 }
 
 div:has(> table) {
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
     border: 1px solid color-mix(in oklch, var(--border) 45%, transparent);
     border-radius: 0.875rem;
     background: var(--card);

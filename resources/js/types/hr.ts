@@ -54,7 +54,7 @@ export interface Employee {
     last_name: string;
     full_name: string;
     email: string;
-    phone: string;
+    phone: string | null;
     department_id: number | null;
     position_id: number | null;
     manager_id: number | null;
