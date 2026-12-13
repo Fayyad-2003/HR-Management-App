@@ -2,8 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\Attendance;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\LeaveBalance;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
 use App\Models\Position;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -18,7 +22,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate(
+        $testUser = User::firstOrCreate(
             ['email' => 'test@example.com'],
             [
                 'name' => 'Test User',
@@ -203,6 +207,9 @@ class DatabaseSeeder extends Seeder
                     'first_name' => $employeeData['first_name'],
                     'last_name' => $employeeData['last_name'],
                     'phone' => $employeeData['phone'],
+                    'user_id' => $employeeData['email'] === 'liam.patel@example.com'
+                        ? $testUser->getKey()
+                        : null,
                     'department_id' => $department->getKey(),
                     'position_id' => $position->getKey(),
                     'manager_id' => null,
@@ -220,6 +227,140 @@ class DatabaseSeeder extends Seeder
             $employees[$employeeEmail]->update([
                 'manager_id' => $employees[$managerEmail]->getKey(),
             ]);
+        }
+
+        $leaveTypes = [];
+
+        foreach ([
+            ['name' => 'Annual leave', 'default_days_per_year' => 20, 'is_paid' => true],
+            ['name' => 'Sick leave', 'default_days_per_year' => 10, 'is_paid' => true],
+            ['name' => 'Personal leave', 'default_days_per_year' => 5, 'is_paid' => true],
+            ['name' => 'Parental leave', 'default_days_per_year' => 60, 'is_paid' => true],
+            ['name' => 'Unpaid leave', 'default_days_per_year' => 0, 'is_paid' => false],
+        ] as $leaveTypeData) {
+            $leaveTypes[$leaveTypeData['name']] = LeaveType::updateOrCreate(
+                ['name' => $leaveTypeData['name']],
+                [
+                    'default_days_per_year' => $leaveTypeData['default_days_per_year'],
+                    'is_paid' => $leaveTypeData['is_paid'],
+                ],
+            );
+        }
+
+        $reviewer = User::where('email', 'hr@example.com')->firstOrFail();
+        $approvedStart = today()->addDays(2);
+        $requestSamples = [
+            [
+                'employee' => 'liam.patel@example.com',
+                'leave_type' => 'Annual leave',
+                'start_date' => today()->addDays(14),
+                'days' => 5,
+                'reason' => 'Family trip.',
+                'status' => 'pending',
+                'reviewed_by' => null,
+                'reviewed_note' => null,
+            ],
+            [
+                'employee' => 'noah.johnson@example.com',
+                'leave_type' => 'Sick leave',
+                'start_date' => $approvedStart,
+                'days' => 3,
+                'reason' => 'Medical recovery.',
+                'status' => 'approved',
+                'reviewed_by' => $reviewer->getKey(),
+                'reviewed_note' => 'Approved by HR.',
+            ],
+            [
+                'employee' => 'ava.martinez@example.com',
+                'leave_type' => 'Unpaid leave',
+                'start_date' => today()->addDays(21),
+                'days' => 2,
+                'reason' => 'Personal matters.',
+                'status' => 'rejected',
+                'reviewed_by' => $reviewer->getKey(),
+                'reviewed_note' => 'Please discuss alternative dates with HR.',
+            ],
+        ];
+
+        foreach ($requestSamples as $requestSample) {
+            $startDate = $requestSample['start_date'];
+            $endDate = $startDate->copy()->addDays($requestSample['days'] - 1);
+            $reviewed = $requestSample['status'] !== 'pending';
+
+            $employee = $employees[$requestSample['employee']];
+            $leaveType = $leaveTypes[$requestSample['leave_type']];
+            $leaveRequest = $employee->leaveRequests()
+                ->where('leave_type_id', $leaveType->getKey())
+                ->whereDate('start_date', $startDate->toDateString())
+                ->first() ?? new LeaveRequest([
+                    'leave_type_id' => $leaveType->getKey(),
+                    'start_date' => $startDate->toDateString(),
+                ]);
+            $leaveRequest->fill([
+                'end_date' => $endDate->toDateString(),
+                'days' => $requestSample['days'],
+                'reason' => $requestSample['reason'],
+                'status' => $requestSample['status'],
+                'reviewed_by' => $requestSample['reviewed_by'],
+                'reviewed_at' => $reviewed ? now() : null,
+                'reviewed_note' => $requestSample['reviewed_note'],
+            ]);
+            $employee->leaveRequests()->save($leaveRequest);
+        }
+
+        LeaveBalance::updateOrCreate(
+            [
+                'employee_id' => $employees['noah.johnson@example.com']->getKey(),
+                'leave_type_id' => $leaveTypes['Sick leave']->getKey(),
+                'year' => $approvedStart->year,
+            ],
+            [
+                'entitled_days' => $leaveTypes['Sick leave']->default_days_per_year,
+                'used_days' => 3,
+            ],
+        );
+
+        foreach ([
+            'maya.chen@example.com',
+            'liam.patel@example.com',
+            'olivia.grant@example.com',
+            'noah.johnson@example.com',
+            'ava.martinez@example.com',
+        ] as $employeeEmail) {
+            $employee = $employees[$employeeEmail];
+            $workdaysSeeded = 0;
+
+            for ($daysAgo = 1; $daysAgo <= 20 && $workdaysSeeded < 10; $daysAgo++) {
+                $workDate = today()->subDays($daysAgo);
+
+                if ($workDate->isWeekend()) {
+                    continue;
+                }
+
+                $isAbsent = $employeeEmail === 'ava.martinez@example.com' && $workdaysSeeded === 4;
+                $isLate = ! $isAbsent && $workdaysSeeded === 2;
+                $status = $isAbsent ? 'absent' : ($isLate ? 'late' : 'present');
+                $clockIn = $isAbsent
+                    ? null
+                    : $workDate->copy()->setTime($isLate ? 9 : 8, $isLate ? 12 : 45);
+                $clockOut = $isAbsent
+                    ? null
+                    : $workDate->copy()->setTime(17, 0);
+
+                $attendance = $employee->attendances()
+                    ->whereDate('work_date', $workDate->toDateString())
+                    ->first() ?? new Attendance([
+                        'work_date' => $workDate->toDateString(),
+                    ]);
+                $attendance->fill([
+                    'clock_in' => $clockIn,
+                    'clock_out' => $clockOut,
+                    'status' => $status,
+                ]);
+                $employee->attendances()->save($attendance);
+
+                $workdaysSeeded++;
+            }
         }
     }
 }

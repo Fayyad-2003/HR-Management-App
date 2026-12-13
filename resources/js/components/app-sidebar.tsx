@@ -5,6 +5,7 @@ import {
     Building2,
     CalendarDays,
     ClipboardCheck,
+    Clock,
     FolderGit2,
     LayoutGrid,
     UsersRound,
@@ -63,7 +64,11 @@ const mainNavItems: GatedNavItem[] = [
         title: 'Leave requests',
         href: '/leave-requests',
         icon: ClipboardCheck,
-        roles: ['admin', 'hr'],
+    },
+    {
+        title: 'Attendance',
+        href: '/attendance',
+        icon: Clock,
     },
 ];
 
