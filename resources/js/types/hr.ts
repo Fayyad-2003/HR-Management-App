@@ -118,9 +118,11 @@ export interface Attendance {
     work_date: string;
     clock_in: string | null;
     clock_out: string | null;
-    status: "present" | "late" | "absent";
+    status: AttendanceStatus;
     empoloyee?: Employee
 }
+
+export type AttendanceStatus = "present" | "late" | "absent";
 
 export interface Pyslip {
     id: number;

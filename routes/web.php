@@ -43,6 +43,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/positions/{position}', [PositionController::class, 'destroy'])->name('positions.destroy');
     });
 
+    Route::middleware('role:admin,hr,manager')->group(function () {
+        Route::get('/timesheets', [AttendanceController::class, 'timesheets'])->name('timesheet.index');
+    });
+
     Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
     Route::post('//attendance/clock-in', [AttendanceController::class, 'clockIn'])->name('attendance.clock-in');
     Route::post('attendance/clock-out', [AttendanceController::class, 'clockOut'])->name('attendance.clock-out');
