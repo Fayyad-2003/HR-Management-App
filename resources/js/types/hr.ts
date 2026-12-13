@@ -124,7 +124,7 @@ export interface Attendance {
 
 export type AttendanceStatus = "present" | "late" | "absent";
 
-export interface Pyslip {
+export interface Payslip {
     id: number;
     employee_id: number;
     period_start: string;
@@ -133,5 +133,5 @@ export interface Pyslip {
     deductions: string;
     net_pay: string;
     issued_at: string | null;
-    employee?: Employee
+    employee?: Pick<Employee, 'id' | 'first_name' | 'last_name'>
 }

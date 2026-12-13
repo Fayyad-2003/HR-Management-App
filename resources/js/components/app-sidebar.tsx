@@ -9,6 +9,7 @@ import {
     Clock,
     FolderGit2,
     LayoutGrid,
+    ReceiptText,
     UsersRound,
 } from "lucide-react";
 import AppLogo from "@/components/app-logo";
@@ -53,6 +54,12 @@ const mainNavItems: GatedNavItem[] = [
         title: "Positions",
         href: "/positions",
         icon: BriefcaseBusiness,
+        roles: ["admin", "hr"],
+    },
+    {
+        title: "Payslips",
+        href: "/payslips",
+        icon: ReceiptText,
         roles: ["admin", "hr"],
     },
     {
