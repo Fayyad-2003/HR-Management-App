@@ -7,6 +7,7 @@ import {
     CalendarDays,
     ClipboardCheck,
     Clock,
+    FileBarChart,
     FolderGit2,
     LayoutGrid,
     ReceiptText,
@@ -60,6 +61,12 @@ const mainNavItems: GatedNavItem[] = [
         title: "Payslips",
         href: "/payslips",
         icon: ReceiptText,
+        roles: ["admin", "hr"],
+    },
+    {
+        title: "Reports",
+        href: "/reports",
+        icon: FileBarChart,
         roles: ["admin", "hr"],
     },
     {
