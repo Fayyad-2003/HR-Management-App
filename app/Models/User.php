@@ -37,6 +37,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     public const ROLES = ['admin', 'hr', 'manager', 'employee'];
+
     protected $attributes = [
         'role' => 'employee',
     ];
@@ -60,6 +61,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return in_array($this->role, $roles, true);
     }
 
+    /** @return HasOne<Employee, $this> */
     public function employee(): HasOne
     {
         return $this->hasOne(Employee::class);
